@@ -2,6 +2,8 @@ pipeline {
     agent any
 
     environment {
+        // Ensure uv is accessible by Jenkins service
+        PATH            = "C:\\Users\\satis\\.local\\bin;${env.PATH}"
         DOCKERHUB_USER  = 'devenvsatish'
         BACKEND_IMAGE   = "${DOCKERHUB_USER}/retailpulse-backend:v3"
         FRONTEND_IMAGE  = "${DOCKERHUB_USER}/retailpulse-frontend:v3"
@@ -18,15 +20,12 @@ pipeline {
             }
         }
 
-        // ── STAGE 2: Backend Unit Tests ────────────────────────────────────────
+        // ── STAGE 2: Backend Unit Tests (via uv) ───────────────────────────────
         stage('Backend Unit Tests') {
             steps {
-                echo 'Installing test dependencies and running tests...'
+                echo 'Running Backend Unit Tests using uv...'
                 dir('backend') {
-                    bat '''
-                        python -m pip install --quiet --no-warn-script-location -r requirements.txt
-                        python -m unittest discover -s tests -v
-                    '''
+                    bat 'uv run python -m unittest discover -s tests -v'
                 }
             }
         }
@@ -94,7 +93,7 @@ pipeline {
             echo "=========================================================="
             echo " SUCCESS: Full CI/CD Pipeline Passed!"
             echo "  - Gitleaks Secret Scan: PASSED"
-            echo "  - Unit Tests:           PASSED"
+            echo "  - Unit Tests (uv):      PASSED"
             echo "  - Trivy Container Scan: PASSED"
             echo "  - Image Push:           PASSED"
             echo "  - AWS EC2 Deploy:       PASSED"
