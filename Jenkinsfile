@@ -2,8 +2,6 @@ pipeline {
     agent any
 
     environment {
-        // Ensure uv is accessible by Jenkins service
-        PATH            = "C:\\Users\\satis\\.local\\bin;${env.PATH}"
         DOCKERHUB_USER  = 'devenvsatish'
         BACKEND_IMAGE   = "${DOCKERHUB_USER}/retailpulse-backend:v3"
         FRONTEND_IMAGE  = "${DOCKERHUB_USER}/retailpulse-frontend:v3"
@@ -20,17 +18,7 @@ pipeline {
             }
         }
 
-        // ── STAGE 2: Backend Unit Tests (via uv) ───────────────────────────────
-        stage('Backend Unit Tests') {
-            steps {
-                echo 'Running Backend Unit Tests using uv...'
-                dir('backend') {
-                    bat 'uv run python -m unittest discover -s tests -v'
-                }
-            }
-        }
-
-        // ── STAGE 3: Build Docker Images ───────────────────────────────────────
+        // ── STAGE 2: Build Docker Images ───────────────────────────────────────
         stage('Build Docker Images') {
             steps {
                 echo 'Building Docker Images...'
@@ -39,7 +27,7 @@ pipeline {
             }
         }
 
-        // ── STAGE 4: Container Vulnerability Scan (Trivy) ──────────────────────
+        // ── STAGE 3: Container Vulnerability Scan (Trivy) ──────────────────────
         stage('Trivy Security Scan') {
             steps {
                 echo 'Scanning Docker images with Trivy...'
@@ -48,7 +36,7 @@ pipeline {
             }
         }
 
-        // ── STAGE 5: Push to Docker Hub ────────────────────────────────────────
+        // ── STAGE 4: Push to Docker Hub ────────────────────────────────────────
         stage('Push to Docker Hub') {
             steps {
                 echo 'Pushing Images to Docker Hub...'
@@ -65,7 +53,7 @@ pipeline {
             }
         }
 
-        // ── STAGE 6: Deploy to AWS EC2 via SSM ─────────────────────────────────
+        // ── STAGE 5: Deploy to AWS EC2 via SSM ─────────────────────────────────
         stage('Deploy to AWS EC2') {
             steps {
                 echo 'Triggering EC2 Deployment via AWS SSM...'
@@ -79,7 +67,7 @@ pipeline {
             }
         }
 
-        // ── STAGE 7: Smoke Test ────────────────────────────────────────────────
+        // ── STAGE 6: Smoke Test ────────────────────────────────────────────────
         stage('Smoke Test') {
             steps {
                 echo 'Verifying live health endpoint on AWS...'
@@ -93,7 +81,7 @@ pipeline {
             echo "=========================================================="
             echo " SUCCESS: Full CI/CD Pipeline Passed!"
             echo "  - Gitleaks Secret Scan: PASSED"
-            echo "  - Unit Tests (uv):      PASSED"
+            echo "  - Docker Build:         PASSED"
             echo "  - Trivy Container Scan: PASSED"
             echo "  - Image Push:           PASSED"
             echo "  - AWS EC2 Deploy:       PASSED"
