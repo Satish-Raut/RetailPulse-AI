@@ -39,6 +39,8 @@ RUN npm run build
 # Use lightweight Nginx image to serve static frontend files.
 FROM nginx:alpine
 
+RUN apk upgrade --no-cache
+
 # Copy the production build output from Stage 1.
 # /app/dist contains the generated HTML, CSS and JavaScript files.
 # Nginx serves these files from /usr/share/nginx/html.

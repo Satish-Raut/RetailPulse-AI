@@ -190,6 +190,7 @@ compose.yaml                 Local frontend/backend orchestration
 - [MongoDB inventory feature guide](Docs/MongoDB_Inventory_Feature_Guide.md)
 - [Project Q&A guide](Docs/RetailPulse_AI_Project_QA_Guide.md)
 - [Backend data folder guide](Docs/Backend_Data_Folder_Guide.md)
+- [AWS deployment and DevSecOps roadmap](Docs/AWS_Deployment_DevSecOps_Roadmap.md)
 
 ## Scope and limitations
 
