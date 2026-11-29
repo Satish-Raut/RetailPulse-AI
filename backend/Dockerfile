@@ -1,21 +1,15 @@
 FROM python:3.12-slim
 
-# uv is a much faster drop-in replacement for pip -- copy the prebuilt
-# binary from Astral's official image instead of installing it via pip.
+# Copy prebuilt uv binary
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
 
 WORKDIR /app
 
+# Install dependencies (cached by Docker layers)
 COPY requirements.txt .
-RUN uv pip install --system --no-cache -r requirements.txt
+RUN uv pip install --system -r requirements.txt
 
-
-# Update OS package indexes, install available security updates,
-# and remove APT cache files to reduce unnecessary image size.
-RUN apt-get update \
-    && apt-get upgrade -y --no-install-recommends \
-    && rm -rf /var/lib/apt/lists/*
-
+# Copy source code
 COPY . .
 
 EXPOSE 8000
