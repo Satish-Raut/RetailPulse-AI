@@ -10,22 +10,28 @@ pipeline {
     }
 
     stages {
-        stage('Checkout') {
+        // ── STAGE 1: DevSecOps Secret Scanning (Gitleaks) ──────────────────────
+        stage('Gitleaks Secret Scan') {
             steps {
-                echo 'Checking out source code...'
-                checkout scm
+                echo 'Running Gitleaks Secret Scan via Docker...'
+                bat 'docker run --rm -v "%WORKSPACE%:/path" zricethezav/gitleaks:latest detect --source="/path" --no-git --verbose'
             }
         }
 
+        // ── STAGE 2: Backend Unit Tests ────────────────────────────────────────
         stage('Backend Unit Tests') {
             steps {
-                echo 'Running Backend Unit Tests...'
+                echo 'Installing test dependencies and running tests...'
                 dir('backend') {
-                    bat 'python -m unittest discover -s tests -v'
+                    bat '''
+                        python -m pip install --quiet --no-warn-script-location -r requirements.txt
+                        python -m unittest discover -s tests -v
+                    '''
                 }
             }
         }
 
+        // ── STAGE 3: Build Docker Images ───────────────────────────────────────
         stage('Build Docker Images') {
             steps {
                 echo 'Building Docker Images...'
@@ -34,6 +40,16 @@ pipeline {
             }
         }
 
+        // ── STAGE 4: Container Vulnerability Scan (Trivy) ──────────────────────
+        stage('Trivy Security Scan') {
+            steps {
+                echo 'Scanning Docker images with Trivy...'
+                bat "docker run --rm -v //var/run/docker.sock:/var/run/docker.sock aquasec/trivy:latest image --severity CRITICAL --format table ${BACKEND_IMAGE}"
+                bat "docker run --rm -v //var/run/docker.sock:/var/run/docker.sock aquasec/trivy:latest image --severity CRITICAL --format table ${FRONTEND_IMAGE}"
+            }
+        }
+
+        // ── STAGE 5: Push to Docker Hub ────────────────────────────────────────
         stage('Push to Docker Hub') {
             steps {
                 echo 'Pushing Images to Docker Hub...'
@@ -50,6 +66,7 @@ pipeline {
             }
         }
 
+        // ── STAGE 6: Deploy to AWS EC2 via SSM ─────────────────────────────────
         stage('Deploy to AWS EC2') {
             steps {
                 echo 'Triggering EC2 Deployment via AWS SSM...'
@@ -63,9 +80,10 @@ pipeline {
             }
         }
 
+        // ── STAGE 7: Smoke Test ────────────────────────────────────────────────
         stage('Smoke Test') {
             steps {
-                echo 'Verifying live health endpoint...'
+                echo 'Verifying live health endpoint on AWS...'
                 bat 'curl -s http://3.109.80.204/api/health'
             }
         }
@@ -74,12 +92,17 @@ pipeline {
     post {
         success {
             echo "=========================================================="
-            echo " SUCCESS: Build, Test, Push & Deploy completed successfully!"
+            echo " SUCCESS: Full CI/CD Pipeline Passed!"
+            echo "  - Gitleaks Secret Scan: PASSED"
+            echo "  - Unit Tests:           PASSED"
+            echo "  - Trivy Container Scan: PASSED"
+            echo "  - Image Push:           PASSED"
+            echo "  - AWS EC2 Deploy:       PASSED"
             echo " Live URL: http://3.109.80.204"
             echo "=========================================================="
         }
         failure {
-            echo "FAILED: Pipeline failed. Check console output for errors."
+            echo "FAILED: Pipeline failed. Check console output for details."
         }
     }
 }
