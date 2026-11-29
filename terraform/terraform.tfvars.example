@@ -1,0 +1,31 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# terraform.tfvars — NEVER COMMIT THIS FILE
+# It is listed in .gitignore
+# Fill in your actual values below
+# ─────────────────────────────────────────────────────────────────────────────
+
+# Get this by running in PowerShell (with AWS CLI configured):
+# aws ec2 describe-images --owners amazon `
+#   --filters "Name=name,Values=al2023-ami-2023*-x86_64" "Name=state,Values=available" `
+#   --query "sort_by(Images, &CreationDate)[-1].ImageId" --output text --region ap-south-1
+ec2_ami_id = "REPLACE_WITH_AMI_ID"
+
+dockerhub_username = "devenvsatish"
+backend_image_tag  = "latest"
+frontend_image_tag = "latest"
+
+# ── Databricks ────────────────────────────────────────────────────────────────
+databricks_server_hostname = "dbc-3bb926ba-3512.cloud.databricks.com"
+databricks_http_path       = "/sql/1.0/warehouses/22ca3f6f516e4b75"
+databricks_token           = "REPLACE_WITH_YOUR_DATABRICKS_TOKEN"
+databricks_catalog         = "retailpulse_ai"
+databricks_job_id          = "107681828197174"
+databricks_volume_path     = "/Volumes/retailpulse_ai/bronze/raw_files/incoming/"
+
+# ── MongoDB Atlas ─────────────────────────────────────────────────────────────
+mongodb_uri      = "REPLACE_WITH_YOUR_MONGODB_URI"
+mongodb_database = "retailpulse_inventory"
+
+# ── Groq ──────────────────────────────────────────────────────────────────────
+groq_api_key = "REPLACE_WITH_YOUR_GROQ_API_KEY"
+groq_model   = "openai/gpt-oss-20b"
