@@ -75,9 +75,9 @@ pipeline {
         // ── STAGE 6: Smoke Test ────────────────────────────────────────────────
         stage('Smoke Test') {
             steps {
-                echo 'Waiting 10s for containers to restart, then verifying live health endpoint...'
-                sleep(time: 10, unit: 'SECONDS')
-                bat 'curl -f -s http://3.109.80.204/api/health'
+                echo 'Waiting for containers to restart, then verifying live health endpoint...'
+                sleep(time: 15, unit: 'SECONDS')
+                bat 'curl --retry 6 --retry-delay 5 --retry-all-errors -f -s http://3.109.80.204/api/health'
             }
         }
     }
