@@ -102,7 +102,6 @@ flowchart LR
     IAM --> PS
     IAM --> CW[Amazon CloudWatch]
     EC2 --> CW
-    EC2 --> PG[Prometheus and Grafana dashboards]
 
     GIT[Git repository] --> CI[Jenkins CI/CD]
     CI --> SEC[Tests and security scans]
@@ -146,7 +145,6 @@ The deployment uses Docker Hub as the image registry and one EC2 instance with D
 | **Gitleaks** | Detect accidentally committed secrets | Complements secret storage and prevents credential leaks in source history. |
 | **Bandit and dependency audit tools** | Scan Python code and dependencies (for example, Bandit and `pip-audit`) | Adds language-specific checks; use the corresponding package audit for the frontend. |
 | **Checkov** | Scan Terraform configuration for risky cloud settings | Shifts IaC security checks into pull requests. |
-| **Prometheus and Grafana** | Collect/display application metrics and operational dashboards | Covers the course monitoring and observability outcomes. Keep the initial metrics set small; CloudWatch provides AWS instance and log monitoring. |
 
 ### Video tutorial versus project choices
 
@@ -257,7 +255,7 @@ For a course-scale deployment, document which controls are implemented and which
 - Inventory snapshot age, number of active alerts, and action status counts.
 - LLM request latency, failures, and token/cost usage where available; do not record sensitive prompts unnecessarily.
 
-Use structured application logs and expose a bounded set of Prometheus metrics. Build Grafana dashboards for service health and pipeline/model status. Configure the CloudWatch Agent or log forwarding for EC2 guest and container/application telemetry, and use CloudWatch alarms for actionable conditions such as repeated API errors or a failed deployment. Start with a small set of useful alerts rather than alerting on every metric.
+Use structured application logs and configure the CloudWatch Agent or log forwarding for EC2 guest and container/application telemetry. Use CloudWatch alarms for actionable conditions such as repeated API errors or a failed deployment. Start with a small set of useful alerts rather than alerting on every metric.
 
 ## 12. Cost, privacy, and governance
 
@@ -279,7 +277,7 @@ Use structured application logs and expose a bounded set of Prometheus metrics. 
 4. **MongoDB inventory feature:** define/validate inventory inputs, persist snapshots, calculate risk, store alerts, and record user-reviewed actions.
 5. **GenAI analytics:** add grounded explanations with retrieved context, clear error handling, and usage limits.
 6. **Containers and cloud deployment:** build/test Docker images, provision the EC2 host and required AWS resources with Terraform, and deploy through Docker Hub and SSM Run Command.
-7. **DevSecOps and monitoring:** complete Jenkins checks and deployment stages, configure security scans, and create Prometheus/Grafana plus cloud telemetry views.
+7. **DevSecOps and monitoring:** complete Jenkins checks and deployment stages, configure security scans, and set up CloudWatch logging and alarms.
 8. **Final validation and presentation:** run the end-to-end workflow, document limitations/costs, capture architecture and test evidence, and prepare a concise demo.
 
 ## 14. Risks and mitigations
@@ -302,7 +300,7 @@ Use structured application logs and expose a bounded set of Prometheus metrics. 
 | MongoDB / NoSQL assignment | MongoDB Atlas collections and indexes supporting inventory snapshots, risk alerts, and reviewed replenishment actions. |
 | Cloud and IaC (course Unit I/II) | AWS EC2, IAM, SSM Parameter Store, Docker containers, Terraform configuration, and documented resource/cost choices. |
 | Agile and CI/CD (course Unit III) | Small milestones, reviewed changes, Jenkins pipeline, automated tests, and controlled deployment. |
-| Monitoring and observability (course Unit IV) | Prometheus metrics, Grafana dashboards, structured logs, and CloudWatch telemetry/alarms. |
+| Monitoring and observability (course Unit IV) | Structured logs and CloudWatch telemetry/alarms. |
 | DevSecOps and cloud security (course Unit V) | Secret handling, least privilege, Gitleaks, code/dependency/image/IaC scanning, and deployment gates. |
 | Cloud-native development and optimization (course Unit VI) | Separate containerized services, managed hosting, scheduled workloads, cost controls, and documented limitations. |
 

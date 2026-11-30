@@ -56,7 +56,7 @@ flowchart LR
 | Docker and Docker Compose | Build and run separate frontend and backend containers for local development and deployment preparation. |
 | Nginx | Serve the built React application and proxy `/api` requests to FastAPI. |
 
-AWS EC2 deployment, Terraform infrastructure, Jenkins CI/CD, Trivy security scanning, and Prometheus/Grafana monitoring are planned DevOps stages; they are not required to run the local Compose setup described below.
+AWS EC2 deployment, Terraform infrastructure, Jenkins CI/CD, Trivy security scanning, and CloudWatch monitoring are DevOps stages; they are not required to run the local Compose setup described below.
 
 ## Inventory risk workflow
 

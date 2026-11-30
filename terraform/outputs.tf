@@ -18,16 +18,6 @@ output "api_health_url" {
   value       = "http://${aws_eip.app_eip.public_ip}/api/health"
 }
 
-output "grafana_url" {
-  description = "Grafana dashboard URL (login: admin / RetailPulse@2026)"
-  value       = "http://${aws_eip.app_eip.public_ip}:3000"
-}
-
-output "prometheus_url" {
-  description = "Prometheus URL"
-  value       = "http://${aws_eip.app_eip.public_ip}:9090"
-}
-
 output "ssm_connect_command" {
   description = "Command to connect to EC2 without SSH"
   value       = "aws ssm start-session --target ${aws_instance.app.id} --region ${var.aws_region}"

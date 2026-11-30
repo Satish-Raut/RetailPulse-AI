@@ -23,24 +23,6 @@ resource "aws_security_group" "app_sg" {
     cidr_blocks = ["0.0.0.0/0"]
   }
 
-  # Grafana dashboard — restrict to your IP in production
-  ingress {
-    description = "Grafana UI"
-    from_port   = 3000
-    to_port     = 3000
-    protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
-
-  # Prometheus — internal only ideally; expose here for demo access
-  ingress {
-    description = "Prometheus"
-    from_port   = 9090
-    to_port     = 9090
-    protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
-
   # ── Outbound ───────────────────────────────────────────────────────────────
   # Allow all outbound: Databricks, MongoDB Atlas, Docker Hub, Groq, AWS SSM
   egress {
