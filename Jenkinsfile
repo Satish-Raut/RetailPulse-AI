@@ -61,11 +61,11 @@ pipeline {
                     string(credentialsId: 'aws-access-key', variable: 'AWS_ACCESS_KEY_ID'),
                     string(credentialsId: 'aws-secret-key', variable: 'AWS_SECRET_ACCESS_KEY')
                 ]) {
-                    bat """
-                        aws ssm send-command ^
-                          --instance-ids ${EC2_INSTANCE_ID} ^
-                          --document-name "AWS-RunShellScript" ^
-                          --parameters "{\\"commands\\":[\\"cd /opt/retailpulse && sudo docker compose pull && sudo docker compose up -d\\"]}" ^
+                    powershell """
+                        aws ssm send-command `
+                          --instance-ids ${EC2_INSTANCE_ID} `
+                          --document-name "AWS-RunShellScript" `
+                          --parameters 'commands=["cd /opt/retailpulse && sudo docker compose pull && sudo docker compose up -d"]' `
                           --region ${AWS_REGION}
                     """
                 }
