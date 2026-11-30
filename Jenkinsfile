@@ -57,21 +57,27 @@ pipeline {
         stage('Deploy to AWS EC2') {
             steps {
                 echo 'Triggering EC2 Deployment via AWS SSM...'
-                bat """
-                    aws ssm send-command ^
-                      --instance-ids ${EC2_INSTANCE_ID} ^
-                      --document-name AWS-RunShellScript ^
-                      --parameters commands=["cd /opt/retailpulse && sudo docker compose pull && sudo docker compose up -d"] ^
-                      --region ${AWS_REGION}
-                """
+                withCredentials([
+                    string(credentialsId: 'aws-access-key', variable: 'AWS_ACCESS_KEY_ID'),
+                    string(credentialsId: 'aws-secret-key', variable: 'AWS_SECRET_ACCESS_KEY')
+                ]) {
+                    bat """
+                        aws ssm send-command ^
+                          --instance-ids ${EC2_INSTANCE_ID} ^
+                          --document-name "AWS-RunShellScript" ^
+                          --parameters "{\\"commands\\":[\\"cd /opt/retailpulse && sudo docker compose pull && sudo docker compose up -d\\"]}" ^
+                          --region ${AWS_REGION}
+                    """
+                }
             }
         }
 
         // ── STAGE 6: Smoke Test ────────────────────────────────────────────────
         stage('Smoke Test') {
             steps {
-                echo 'Verifying live health endpoint on AWS...'
-                bat 'curl -s http://3.109.80.204/api/health'
+                echo 'Waiting 10s for containers to restart, then verifying live health endpoint...'
+                sleep(time: 10, unit: 'SECONDS')
+                bat 'curl -f -s http://3.109.80.204/api/health'
             }
         }
     }
