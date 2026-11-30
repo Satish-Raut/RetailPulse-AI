@@ -14,18 +14,10 @@ resource "aws_iam_role" "ec2_role" {
   tags = { Name = "${var.project_name}-ec2-role" }
 }
 
-# ── Attach standard AWS Managed Policies ──────────────────────────────────────
-
-# 1. SSM Session Manager (lets you connect to EC2 terminal without SSH keys)
+# ── SSM Session Manager (lets you connect to EC2 & deploy via Jenkins without SSH) ──
 resource "aws_iam_role_policy_attachment" "ssm_core" {
   role       = aws_iam_role.ec2_role.name
   policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
-}
-
-# 2. SSM Parameter Store Read (allows reading secrets on EC2)
-resource "aws_iam_role_policy_attachment" "ssm_read" {
-  role       = aws_iam_role.ec2_role.name
-  policy_arn = "arn:aws:iam::aws:policy/AmazonSSMReadOnlyAccess"
 }
 
 # ── Instance Profile attached to EC2 ──────────────────────────────────────────
